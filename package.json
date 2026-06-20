@@ -1,0 +1,24 @@
+{
+  "name": "connpass-watcher",
+  "version": "1.0.0",
+  "description": "connpassの特定主催者のイベントを検知してDiscordに通知するサービス",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "targets": "tsx src/manage-targets.ts",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.34.3",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
