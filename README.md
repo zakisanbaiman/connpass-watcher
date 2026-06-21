@@ -100,3 +100,7 @@ Actions タブの「connpass イベント検知」ワークフローを `Run wor
 | `npm run start` | 検知＋通知の本体 |
 | `npm run targets -- <add\|list\|remove> ...` | 監視対象の管理 |
 | `npm run build` | TypeScript 型チェック |
+
+## 設計ドキュメント
+
+- [ドメインモデル](docs/domain-model.md) — 中核概念（監視対象・イベント・検知状態）とビジネスルール
