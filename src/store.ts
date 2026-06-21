@@ -1,8 +1,11 @@
+// Redis.fromEnv() より前に .env を読み込む必要がある。
+// このモジュールは config.ts を経由しない CLI からも import されるため、
+// ここで明示的に dotenv を読み込む（import の評価順で fromEnv より先に走る）。
+import "dotenv/config";
 import { Redis } from "@upstash/redis";
 import type { ConnpassEvent, Target, TargetType } from "./types.js";
 
 // Redis.fromEnv() が UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN を読む。
-// config.ts 側で存在チェック済みなのでここでは欠落しない前提。
 const redis = Redis.fromEnv();
 
 /** 監視対象リストを保持する Redis Hash のキー。 */
@@ -68,7 +71,10 @@ export async function filterNewEvents(
   events: ConnpassEvent[],
 ): Promise<ConnpassEvent[]> {
   if (events.length === 0) return [];
-  const known = new Set(await redis.smembers(seenKey(target)));
+  // @upstash/redis は "336426" のような数値文字列を number に自動変換して返す。
+  // 保存側は String 化しているため、照合前に必ず String へ正規化して型を揃える。
+  const members = await redis.smembers(seenKey(target));
+  const known = new Set(members.map((m) => String(m)));
   return events.filter((e) => !known.has(String(e.id)));
 }
 
