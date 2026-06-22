@@ -4,6 +4,7 @@
   "description": "connpassの特定主催者のイベントを検知してDiscordに通知するサービス",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },

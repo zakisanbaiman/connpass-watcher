@@ -1,8 +1,30 @@
 # connpass-watcher
 
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-cron-2088FF?logo=githubactions&logoColor=white)
+
 connpass の特定主催者（ユーザー / グループ）が新しくイベントを公開したら **Discord に通知**するサービス。
 
 GitHub Actions の cron で 1 日 1 回 connpass API をポーリングし、前回までに見たことのないイベント（新規）だけを検知して Discord Webhook に通知する。
+
+## 特徴
+
+- 🔔 **新規イベントだけを通知** — 既知イベントは Upstash Redis で記録し、重複通知しない
+- 🤫 **サイレント初期化** — 初回は既存イベントを記録するだけで通知せず、登録直後の通知洪水を防ぐ
+- 🔐 **秘密情報をリポジトリに残さない** — APIキー・Webhook URL は GitHub Secrets、主催者IDは Redis に分離
+- ⚙️ **サーバーレス運用** — GitHub Actions の cron だけで動き、常駐サーバー不要（無料枠で完結）
+- 🧩 **ユーザー / グループ両対応** — connpass の2種類の主催者単位を同じ仕組みで監視
+
+## 技術スタック
+
+| 領域 | 採用技術 |
+|------|----------|
+| 言語 | TypeScript（Node.js 20+, ESM, `tsx` で直接実行） |
+| 外部API | connpass API v2 / Discord Webhook |
+| 永続化 | Upstash Redis（REST、状態と監視対象リスト） |
+| 実行基盤 | GitHub Actions（cron / 手動実行） |
 
 ## 仕組み
 
@@ -104,3 +126,7 @@ Actions タブの「connpass イベント検知」ワークフローを `Run wor
 ## 設計ドキュメント
 
 - [ドメインモデル](docs/domain-model.md) — 中核概念（監視対象・イベント・検知状態）とビジネスルール
+
+## ライセンス
+
+[MIT](LICENSE)
