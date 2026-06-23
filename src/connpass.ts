@@ -18,7 +18,10 @@ function buildQuery(target: Target): URLSearchParams {
     params.set("subdomain", target.value);
   }
   params.set("count", "50"); // 1 回に取得する最大件数
-  params.set("order", "2"); // 2 = 開催日時の昇順
+  // order=2 は「開催日時の降順」（実 API で確認済み: 2=降順 / 1,3=新着順系）。
+  // 新しい開催日のイベントが先頭に来るので、count で打ち切られても直近の
+  // イベントを優先的に取得でき、新規検知に都合がよい。
+  params.set("order", "2");
   return params;
 }
 

@@ -82,10 +82,23 @@ npm run targets -- add user someuser "someuser さん"
 # グループ（<subdomain>.connpass.com の subdomain）
 npm run targets -- add group somegroup "Python Japan"
 
+# 基準日（MIN）を指定（その日より前に開催されるイベントは通知しない）
+npm run targets -- add group somegroup "Python Japan" --min-date=2026-07-01
+
 # 一覧 / 削除
 npm run targets -- list
 npm run targets -- remove user someuser
 ```
+
+#### 基準日（MIN）による絞り込み
+
+`--min-date=YYYY-MM-DD` を付けると、**開催日がその日（JST 0:00）より前のイベントは検知・通知の対象外**になる。過去のイベントが「新規」として通知に流れるのを防ぐためのもの。
+
+- 基準は **イベントの開催日（`started_at`）**。例: `--min-date=2026-07-01` なら 2026-06-30 以前に開催のイベントは無視する（当日 0:00 ちょうどは対象）
+- 監視対象ごとに設定でき、保存先は Redis（`npm run targets -- list` で確認できる）
+- 省略時は全期間が対象（従来どおり）
+- 開催日未定（`started_at` が null）のイベントは対象外として扱う
+- 基準日より前のイベントは既知イベント（`seen`）にも記録されない
 
 実行:
 

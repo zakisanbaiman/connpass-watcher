@@ -11,6 +11,12 @@ export interface Target {
   value: string;
   /** Discord 通知の見出し用ラベル（任意）。未指定なら value を使う。 */
   label?: string;
+  /**
+   * 検知の基準日（任意, "YYYY-MM-DD"）。JST の暦日として解釈する。
+   * 開催日（startedAt）がこの日の 0:00 JST より前のイベントは検知対象外
+   * （通知も seen への記録もしない）。未指定なら全期間が対象。
+   */
+  minDate?: string;
 }
 
 /**
