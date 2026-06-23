@@ -1,5 +1,6 @@
 import { fetchEvents, sleep } from "./connpass.js";
 import { notify } from "./discord.js";
+import { filterByMinDate } from "./filter.js";
 import {
   filterNewEvents,
   isSeenEmpty,
@@ -14,8 +15,16 @@ const INTER_REQUEST_DELAY_MS = 2500;
 /** 1 つの監視対象を処理する。例外はここで握りつぶさず呼び出し側に伝える。 */
 async function processTarget(target: Target): Promise<void> {
   const label = target.label ?? target.value;
-  const events = await fetchEvents(target);
-  console.log(`[${label}] ${events.length}件のイベントを取得`);
+  const fetched = await fetchEvents(target);
+
+  // 基準日（minDate）より前のイベントは検知対象外。新規判定・初期化の
+  // どちらより前にここで一度だけ除外し、対象外を seen に残さない。
+  const events = filterByMinDate(target, fetched);
+  const excluded = fetched.length - events.length;
+  console.log(
+    `[${label}] ${fetched.length}件取得` +
+      (excluded > 0 ? `（基準日 ${target.minDate} より前 ${excluded}件を除外）` : ""),
+  );
 
   // 初回（既知 Set が空）はサイレント初期化：通知せず記録だけ。
   // これをしないと既存イベント全部が「新規」になり通知が溢れる。

@@ -25,10 +25,10 @@ function seenKey(target: Pick<Target, "type" | "value">): string {
 
 /** Redis に登録された全監視対象を取得する。 */
 export async function listTargets(): Promise<Target[]> {
-  // Hash の値は { label } を JSON 化して入れている。
-  const hash = await redis.hgetall<Record<string, { label?: string }>>(
-    TARGETS_KEY,
-  );
+  // Hash の値は { label, minDate } を JSON 化して入れている。
+  const hash = await redis.hgetall<
+    Record<string, { label?: string; minDate?: string }>
+  >(TARGETS_KEY);
   if (!hash) return [];
 
   return Object.entries(hash).map(([field, meta]) => {
@@ -38,14 +38,16 @@ export async function listTargets(): Promise<Target[]> {
       // value 自体に ":" が含まれても壊れないよう join で復元する。
       value: rest.join(":"),
       label: meta?.label,
+      minDate: meta?.minDate,
     };
   });
 }
 
-/** 監視対象を追加する（既存なら label を上書き）。 */
+/** 監視対象を追加する（既存なら label / minDate を上書き）。 */
 export async function addTarget(target: Target): Promise<void> {
   await redis.hset(TARGETS_KEY, {
-    [targetField(target)]: { label: target.label },
+    // undefined のキーは JSON 化時に消えるため、未指定なら保存されない。
+    [targetField(target)]: { label: target.label, minDate: target.minDate },
   });
 }
 
